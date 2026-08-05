@@ -1,57 +1,135 @@
-# 🧠 Smart Shelf Analyzer with YOLOv8 & YOLOv11
+# 📦 Smart Shelf Analyzer - Retail Shelf Monitoring with YOLOv8-OBB & YOLOv11
 
-A **Streamlit-based** smart shelf monitoring tool that uses **YOLOv8-OBB** for shelf detection and **YOLOv11** for product detection. It provides real-time insights into product counts per shelf and estimates the number of missing products using spatial analysis.
+[![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/)
+[![Streamlit](https://img.shields.io/badge/Streamlit-latest-FF4B4B.svg)](https://streamlit.io/)
+[![Ultralytics](https://img.shields.io/badge/Ultralytics-YOLOv8%20%26%20YOLOv11-7A1FA2.svg)](https://docs.ultralytics.com/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-latest-5C3EE8.svg)](https://opencv.org/)
+[![Docker](https://img.shields.io/badge/Docker-latest-2496ED.svg)](https://www.docker.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## 🚀 Features
+**Smart Shelf Analyzer** is a Streamlit-based retail shelf monitoring tool that uses **YOLOv8n-OBB** for shelf detection and **YOLOv11** for product detection. Given an uploaded shelf image, it detects shelves and products, counts the products on each shelf, estimates shelf capacity from median product width, and flags the number of missing (empty) product spots with spatial analysis.
 
-- 🧠 Detects shelves using YOLOv8n-OBB (oriented bounding boxes)
-- 📦 Detects products using YOLOv11
-- 📊 Estimates how many products can fit on each shelf
-- 🧮 Calculates number of missing (empty) spots
-- 🖼️ Visualizes results with bounding boxes and shelf labels
-- 🖥️ Streamlit-based UI for easy interaction
+---
 
-## 🧩 Requirements
+## ✨ Key Features
 
-- Python 3.10+
-- Ultralytics (YOLOv8 / YOLOv11)
-- OpenCV
-- Streamlit
-- NumPy
+### 🎯 1. Shelf Detection with YOLOv8n-OBB
+- Detects shelves as oriented bounding boxes (OBB) and extracts their polygons.
+- Overlays labelled shelf outlines on the annotated output image.
 
-## 📁 Folder Structure
+### ⚡ 2. Product Detection with YOLOv11
+- Detects individual products as axis-aligned bounding boxes across the image.
 
-- `app.py` → Main Streamlit app
-- `shelves/` → Shelf detection model directory
-- `products/` → Product detection model directory
-- `uploads/` → Uploaded images for analysis (optional)
+### 🔍 3. Spatial Shelf Analysis
+- Assigns each detected product to a shelf using `cv2.pointPolygonTest` on the product's center.
+- Estimates how many products fit on each shelf from the median product width, then draws red rectangles for empty slots and computes the missing count.
 
-## 🛠️ Usage
+### 📊 4. Streamlit Interface
+- Upload a JPG/PNG shelf image and get a side-by-side view of the annotated image and a text summary (`🟩 Detected` / `⬜ Empty` per shelf).
 
-1. Install requirements:
-   ```bash
-   pip install ultralytics opencv-python streamlit numpy
-   ```
+### 🐳 5. Dockerized Deployment
+- Includes a base Dockerfile and an application Dockerfile for containerized training and serving.
 
-2. Run the Streamlit app:
-   ```bash
-   streamlit run app.py
-   ```
+---
 
-3. Upload a shelf image and get detailed product count and missing space estimates.
+## 🏗️ System Architecture
 
-## 📌 Notes
+```mermaid
+graph TD
+    A[Uploaded Shelf Image] --> B[YOLOv8n-OBB Shelf Detection]
+    A --> C[YOLOv11 Product Detection]
+    B --> D[Shelf Polygons OBB]
+    C --> E[Product Bounding Boxes]
+    D --> F[Spatial Shelf Analysis]
+    E --> F
+    F --> G[Annotated Image with Boxes & Labels]
+    F --> H[Per-Shelf Summary - Detected vs Empty]
+    G --> I[Streamlit UI Display]
+    H --> I
+```
 
-- Empty estimation is based on average product width per shelf.
-- Make sure your models are trained and exported to:
-  - `shelves/train*/weights/best.pt`
-  - `products/train*/weights/best.pt`
+---
 
-## 📸 Example Output
+## 🛠️ Technology Stack
 
-- Shelf 1: 🟩 Detected: 15 ⬜ Empty: 5  
-- Shelf 2: 🟩 Detected: 10 ⬜ Empty: 3
+### Backend / Core
+- **Language**: Python 3.10+
+- **Deep Learning**: Ultralytics (YOLOv8-OBB and YOLOv11)
 
-## 📃 License
+### Data & Processing
+- **Computer Vision**: OpenCV (drawing, polygon tests)
+- **Numerics**: NumPy
 
-MIT License © 2025 Marwan Abdellah
+### Frontend / Interface
+- **UI Framework**: Streamlit
+- **Deployment**: Docker (base + app Dockerfiles)
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Python 3.10+**
+- Trained models exported to:
+  - `shelves/train*/weights/best.pt` (shelf detection, e.g. `shelves/train3/weights/best.pt`)
+  - `products/train*/weights/best.pt` (product detection, e.g. `products/train8/weights/best.pt`)
+
+### 1. Repository Setup
+```bash
+git clone https://github.com/MarwanAbdellah/Shelves_monitoring.git
+cd Shelves_monitoring
+```
+
+### 2. Install Dependencies
+```bash
+pip install ultralytics opencv-python streamlit numpy
+```
+
+### 3. Run the Streamlit App
+```bash
+streamlit run app.py
+```
+
+### 4. Use the App
+Upload a shelf image (JPG, JPEG, or PNG) and review the per-shelf product count and empty-spot estimates.
+
+---
+
+## 🧪 Testing & Verification
+
+No automated test suite is included. Verify the pipeline by uploading a shelf image and confirming the annotated output shows shelf labels, green product boxes, red empty slots, and a correct `🟩 Detected` / `⬜ Empty` summary per shelf.
+
+---
+
+## 📁 Project Structure
+
+```text
+Shelves_monitoring/
+├── app.py                  # Main Streamlit application
+├── shelf_detection.py      # YOLOv8n-OBB shelf polygon detection
+├── product_detection.py    # YOLOv11 product box detection
+├── shelf_analysis.py       # Spatial analysis - capacity & missing slots
+├── base.Dockerfile         # Base image for training/dependencies
+├── app.Dockerfile          # Container image for the Streamlit app
+├── notebooks/              # Training & data notebooks
+│   ├── downloading_data.ipynb
+│   ├── training_shelves.ipynb
+│   └── training_products.ipynb
+├── .gitignore
+├── .dockerignore
+└── README.md               # Project documentation
+```
+
+---
+
+## 👤 Author
+
+**Marwan Abdellah**
+- **GitHub**: [@MarwanAbdellah](https://github.com/MarwanAbdellah)
+- **LinkedIn**: [Marwan Abdellah](https://www.linkedin.com/in/marwan-abdellah/)
+
+---
+
+## 📄 License
+
+Distributed under the MIT License. See `LICENSE` for more information.
