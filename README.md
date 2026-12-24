@@ -95,6 +95,19 @@ Upload a shelf image (JPG, JPEG, or PNG) and review the per-shelf product count 
 
 ---
 
+## 📏 Results
+
+Scores on the validation images, both models trained at 320 px:
+
+| Model | Validation images | mAP50 | mAP50-95 | Precision | Recall |
+|---|---|---|---|---|---|
+| Products (YOLO11m, 32 epochs) | 2,000 | 0.882 | 0.548 | 0.882 | 0.816 |
+| Shelves (YOLOv8n-OBB, 16 epochs) | 370 | 0.944 | 0.775 | 0.883 | 0.914 |
+
+These measure detection only. The missing-product count per shelf has not been measured yet.
+
+---
+
 ## 🧪 Testing & Verification
 
 No automated test suite is included. Verify the pipeline by uploading a shelf image and confirming the annotated output shows shelf labels, green product boxes, red empty slots, and a correct `🟩 Detected` / `⬜ Empty` summary per shelf.
