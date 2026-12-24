@@ -73,6 +73,7 @@ graph TD
 - Trained models exported to:
   - `shelves/train*/weights/best.pt` (shelf detection, e.g. `shelves/train3/weights/best.pt`)
   - `products/train*/weights/best.pt` (product detection, e.g. `products/train8/weights/best.pt`)
+- **Roboflow API key** in an environment variable named `ROBOFLOW_API_KEY` (only for downloading the training data)
 
 ### 1. Repository Setup
 ```bash
